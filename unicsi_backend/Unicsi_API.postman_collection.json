@@ -1,0 +1,1924 @@
+{
+  "info": {
+    "name": "Unicsi Backend API",
+    "description": "Complete API collection for Unicsi e-commerce platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "shipfastWebhookSecret", "value": "" },
+    { "key": "courierWebhookSecret", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/send-otp",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/verify-otp",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}" }
+          }
+        },
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/signup",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"SUPPLIER\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Send OTP",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/send-otp",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"email\": \"supplier@example.com\"\n}" }
+              }
+            },
+            {
+              "name": "Verify OTP",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/verify-otp",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"email\": \"supplier@example.com\",\n  \"otp\": \"123456\"\n}" }
+              }
+            },
+            {
+              "name": "Register",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/register",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Supplier Name\",\n  \"email\": \"supplier@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"9876543210\"\n}" }
+              }
+            },
+            {
+              "name": "Login",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/login",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"email\": \"supplier@example.com\",\n  \"password\": \"password123\"\n}" }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var json = pm.response.json();",
+                      "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                      "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/logout"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "Get Personal Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/profile/personalDetails"
+              }
+            },
+            {
+              "name": "Update Personal Details",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/profile/personalDetails",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"9876543210\"\n}" }
+              }
+            },
+            {
+              "name": "Get Bank Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/bankAccountDetails"
+              }
+            },
+            {
+              "name": "Create Bank Details",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/bankAccountDetails",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"account_holder_name\": \"Supplier Name\",\n  \"account_number\": \"1234567890\",\n  \"ifsc_code\": \"SBIN0001234\",\n  \"bank_name\": \"State Bank of India\"\n}" }
+              }
+            },
+            {
+              "name": "Update Bank Details",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/stores/bankAccountDetails",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"account_holder_name\": \"Updated Name\",\n  \"account_number\": \"0987654321\",\n  \"ifsc_code\": \"HDFC0001234\",\n  \"bank_name\": \"HDFC Bank\"\n}" }
+              }
+            },
+            {
+              "name": "Submit GST/KYC Details",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/gstDetails",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "gstCertificate", "type": "file", "src": "" },
+                    { "key": "panCardFrontImage", "type": "file", "src": "" },
+                    { "key": "panCardBackImage", "type": "file", "src": "" },
+                    { "key": "adharCardFrontImage", "type": "file", "src": "" },
+                    { "key": "adharCardBackImage", "type": "file", "src": "" },
+                    { "key": "gst_number", "value": "22AAAAA0000A1Z5", "type": "text" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get GST/KYC Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/gstDetails"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Create Product",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/products",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "images", "type": "file", "src": "" },
+                    { "key": "title", "value": "Product Name", "type": "text" },
+                    { "key": "description", "value": "Product description", "type": "text" },
+                    { "key": "price", "value": "999", "type": "text" },
+                    { "key": "category_id", "value": "1", "type": "text" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get All Products",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/suppliers/stores/products?page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["suppliers", "stores", "products"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "10" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product by ID",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/products/:product_id"
+              }
+            },
+            {
+              "name": "Update Product",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/stores/products/:product_id",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Updated Name", "type": "text" },
+                    { "key": "price", "value": "1299", "type": "text" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Product",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/suppliers/stores/products/:product_id"
+              }
+            },
+            {
+              "name": "Add Variant",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/products/:product_id/variants",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "images", "type": "file", "src": "" },
+                    { "key": "sku", "value": "SKU-001", "type": "text" },
+                    { "key": "price", "value": "999", "type": "text" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Bulk Price Reminders",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/products/bulk-price-reminders"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Warehouses",
+          "item": [
+            {
+              "name": "Create Warehouse",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/warehouses",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Main Warehouse\",\n  \"address\": \"123 Street\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pincode\": \"400001\",\n  \"contact_person\": \"John\",\n  \"phone\": \"9876543210\"\n}" }
+              }
+            },
+            {
+              "name": "Get All Warehouses",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/warehouses"
+              }
+            },
+            {
+              "name": "Update Warehouse",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/stores/warehouses/:warehouse_id",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Warehouse\"\n}" }
+              }
+            },
+            {
+              "name": "Delete Warehouse",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/suppliers/stores/warehouses/:warehouse_id"
+              }
+            },
+            {
+              "name": "Toggle Warehouse",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/stores/warehouses/:warehouse_id/toggle"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inventory",
+          "item": [
+            {
+              "name": "Create Inventory",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/inventory",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"sku\": \"SKU-001\",\n  \"available_stock\": 100,\n  \"warehouse_id\": 1\n}" }
+              }
+            },
+            {
+              "name": "Get All Inventory",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/suppliers/stores/inventory?status=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["suppliers", "stores", "inventory"],
+                  "query": [{ "key": "status", "value": "all" }]
+                }
+              }
+            },
+            {
+              "name": "Get Inventory by SKU",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/inventory/sku/:sku"
+              }
+            },
+            {
+              "name": "Update Inventory",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/stores/inventory/:sku",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"available_stock\": 50\n}" }
+              }
+            },
+            {
+              "name": "Delete Inventory",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/suppliers/stores/inventory/:sku"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "Get Shopify Orders",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/shopify-orders"
+              }
+            },
+            {
+              "name": "Update Order Status",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/suppliers/stores/shopify-orders/:orderId/status",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"Dispatched\"\n}" }
+              }
+            },
+            {
+              "name": "Create Shipment",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/create-shipment",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD123\"\n}" }
+              }
+            },
+            {
+              "name": "Generate Shipping Label",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/generate-label",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD123\"\n}" }
+              }
+            },
+            {
+              "name": "Get NDR Cases",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/stores/ndr-cases"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reports",
+          "item": [
+            {
+              "name": "Overview",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/reports/overview"
+              }
+            },
+            {
+              "name": "Sales",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/reports/sales"
+              }
+            },
+            {
+              "name": "Top Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/reports/top-products"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wallet",
+          "item": [
+            {
+              "name": "Get Balance",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/wallet/balance"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk Orders",
+          "item": [
+            {
+              "name": "Get Bulk Orders",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/bulk-orders"
+              }
+            },
+            {
+              "name": "Upload Bilti",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/upload-bilti",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "biltiImages", "type": "file", "src": "" }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Misc",
+          "item": [
+            {
+              "name": "Get Platform Payment Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/platform-payment-details"
+              }
+            },
+            {
+              "name": "Get Admin Bank Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/suppliers/admin/bank-details"
+              }
+            },
+            {
+              "name": "Add Logistic Warehouse",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/add-warehouse/logistic",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"warehouse_id\": 1\n}" }
+              }
+            },
+            {
+              "name": "Get States",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/state",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"country\": \"India\"\n}" }
+              }
+            },
+            {
+              "name": "Get Cities",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/suppliers/stores/city",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"state\": \"Maharashtra\"\n}" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dropshipper",
+      "item": [
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "Get Personal Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/profile/personalDetails"
+              }
+            },
+            {
+              "name": "Update Personal Details",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/dropshipper/profile/personalDetails",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Reseller Name\",\n  \"phone\": \"9876543210\"\n}" }
+              }
+            },
+            {
+              "name": "Get Bank Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/stores/bankAccountDetails"
+              }
+            },
+            {
+              "name": "Create Bank Details",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/stores/bankAccountDetails",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "bankDetailProof", "type": "file", "src": "" },
+                    { "key": "account_holder_name", "value": "Name", "type": "text" },
+                    { "key": "account_number", "value": "1234567890", "type": "text" },
+                    { "key": "ifsc_code", "value": "SBIN0001234", "type": "text" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get GST Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/stores/gstDetails"
+              }
+            },
+            {
+              "name": "Submit GST Details",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/stores/gstDetails",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "gstCertificate", "type": "file", "src": "" },
+                    { "key": "panCardNumberImage", "type": "file", "src": "" },
+                    { "key": "gst_number", "value": "22AAAAA0000A1Z5", "type": "text" }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shopify",
+          "item": [
+            {
+              "name": "Install App",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/dropshipper/shopify/install?shop=mystore.myshopify.com",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dropshipper", "shopify", "install"],
+                  "query": [{ "key": "shop", "value": "mystore.myshopify.com" }]
+                }
+              }
+            },
+            {
+              "name": "Get Store",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/get-store"
+              }
+            },
+            {
+              "name": "Get Shopify Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/get-products"
+              }
+            },
+            {
+              "name": "Push Product to Shopify",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/push-product",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1\n}" }
+              }
+            },
+            {
+              "name": "Save Shopify Secrets",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/secrets",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"shopify_api_key\": \"\",\n  \"shopify_client_secret\": \"\"\n}" }
+              }
+            },
+            {
+              "name": "Get Shopify Secrets",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/secrets"
+              }
+            },
+            {
+              "name": "Get Access Token",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/access-token"
+              }
+            },
+            {
+              "name": "Save Access Token",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/access-token",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"access_token\": \"\"\n}" }
+              }
+            },
+            {
+              "name": "MRP Update",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/mrp-update",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"mrp\": 1499\n}" }
+              }
+            },
+            {
+              "name": "Product History",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/product-history"
+              }
+            },
+            {
+              "name": "Register Webhook",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/webhook/register",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"topic\": \"orders/create\",\n  \"address\": \"https://backend.unicsi.com/api/v1/dropshipper/shopify/create-orders-webhook\"\n}" }
+              }
+            },
+            {
+              "name": "Unregister Webhook",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/webhook/unregister",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"webhook_id\": 123456\n}" }
+              }
+            },
+            {
+              "name": "List Webhooks",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/webhooks"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "Sync Orders from Shopify",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/sync/orders"
+              }
+            },
+            {
+              "name": "Get All Orders",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/orders"
+              }
+            },
+            {
+              "name": "Get Orders by Status",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/orders/status/:status"
+              }
+            },
+            {
+              "name": "Confirm Order",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/dropshipper/shopify/orders/:orderId/confirm"
+              }
+            },
+            {
+              "name": "Sync Confirmed Orders",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/shopify/orders/sync-confirmed"
+              }
+            },
+            {
+              "name": "Track Order",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/shopify/orders/:orderId/track"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Get All Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/products"
+              }
+            },
+            {
+              "name": "Get Products by Category",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/products/category/:categoryId"
+              }
+            },
+            {
+              "name": "Get Product by ID",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/products/:product_id"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk Orders",
+          "item": [
+            {
+              "name": "Create Bulk Order",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/bulk/orders",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "paymentScreenshot", "type": "file", "src": "" },
+                    { "key": "product_id", "value": "1", "type": "text" },
+                    { "key": "quantity", "value": "10", "type": "text" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Bank Details for Product",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/bulk/orders/bank-details/:productId"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Source Requests",
+          "item": [
+            {
+              "name": "Create Source Request",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/dropshipper/source-requests",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "productImage", "type": "file", "src": "" },
+                    { "key": "product_name", "value": "Product Name", "type": "text" },
+                    { "key": "description", "value": "Description", "type": "text" }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analytics & Reports",
+          "item": [
+            {
+              "name": "Orders Overview",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/analytics/orders-overview"
+              }
+            },
+            {
+              "name": "Reports Overview",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/reports/overview"
+              }
+            },
+            {
+              "name": "Sales Report",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/reports/sales"
+              }
+            },
+            {
+              "name": "Top Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/reports/top-products"
+              }
+            }
+          ]
+        },
+        {
+          "name": "NDR & Wallet",
+          "item": [
+            {
+              "name": "Get NDR Cases",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/ndr"
+              }
+            },
+            {
+              "name": "Wallet Balance",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/wallet/balance"
+              }
+            },
+            {
+              "name": "Get Admin Bank Details",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/dropshipper/admin/bank-details"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Get Pending Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/get-pending-products"
+              }
+            },
+            {
+              "name": "Get Pending Stats",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/pending/stats"
+              }
+            },
+            {
+              "name": "Get Live Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/get-live-products"
+              }
+            },
+            {
+              "name": "Get Live Stats",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/live/stats"
+              }
+            },
+            {
+              "name": "Get Rejected Products",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/rejected"
+              }
+            },
+            {
+              "name": "Get Rejected Stats",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/rejected/stats"
+              }
+            },
+            {
+              "name": "Get Product by ID",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/products/:product_id"
+              }
+            },
+            {
+              "name": "Approve Product",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/products/:product_id/approve"
+              }
+            },
+            {
+              "name": "Reject Product",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/products/:product_id/reject",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Quality does not meet standards\"\n}" }
+              }
+            },
+            {
+              "name": "Update Product",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/products/update-product",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"title\": \"Updated\"\n}" }
+              }
+            },
+            {
+              "name": "Update Product Status",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/products/:product_id/status",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" }
+              }
+            },
+            {
+              "name": "Archive Product",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/admin/products/:product_id"
+              }
+            },
+            {
+              "name": "Delete Rejected Product",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/admin/products/:product_id/rejected"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suppliers",
+          "item": [
+            {
+              "name": "Get All Suppliers",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/get-all-suppliers"
+              }
+            },
+            {
+              "name": "Block Supplier",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/suppliers/:supplier_id/block"
+              }
+            },
+            {
+              "name": "Delete Supplier",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/admin/suppliers/:supplier_id"
+              }
+            },
+            {
+              "name": "Get All KYC Verifications",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/get-all-kyc-verifications"
+              }
+            },
+            {
+              "name": "Verify Supplier",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/supplier-verify",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"supplier_id\": 1\n}" }
+              }
+            },
+            {
+              "name": "Reject KYC",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/supplier/kyc/reject",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"supplier_id\": 1,\n  \"reason\": \"Documents unclear\"\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resellers",
+          "item": [
+            {
+              "name": "Get All Resellers",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/get-all-resellers"
+              }
+            },
+            {
+              "name": "Update Reseller Status",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/resellers/:reseller_id/status",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"blocked\"\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk Orders",
+          "item": [
+            {
+              "name": "Get Bulk Orders",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/bulk-orders"
+              }
+            },
+            {
+              "name": "Verify Payment",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/bulk-orders/:order_id/verify-payment"
+              }
+            },
+            {
+              "name": "Reject Payment",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/bulk-orders/:order_id/reject-payment",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Payment not received\"\n}" }
+              }
+            },
+            {
+              "name": "Get Bilti List",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/admin/bulk-orders/bilti"
+              }
+            },
+            {
+              "name": "Update Bilti Status",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/bulk-orders/bilti/:biltiId/status",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"received\"\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "name": "Create Category",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/categories",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Electronic items\"\n}" }
+              }
+            },
+            {
+              "name": "Update Category",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/categories/:id",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Category\"\n}" }
+              }
+            },
+            {
+              "name": "Upload Category Image",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/categories/upload-image",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [{ "key": "image", "type": "file", "src": "" }]
+                }
+              }
+            },
+            {
+              "name": "Deactivate Category",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/admin/categories/:id"
+              }
+            },
+            {
+              "name": "Delete Category Permanently",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/admin/categories/:id/permanent"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payouts",
+          "item": [
+            {
+              "name": "Supplier Payout Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/suppliers/stats" }
+            },
+            {
+              "name": "Supplier Payouts",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/suppliers" }
+            },
+            {
+              "name": "Partner Payout Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/partners/stats" }
+            },
+            {
+              "name": "Partner Payouts",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/partners" }
+            },
+            {
+              "name": "Settlement Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/settlements/stats" }
+            },
+            {
+              "name": "Settlements List",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/settlements" }
+            },
+            {
+              "name": "Create Settlement",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/payouts/settlements",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"entity_type\": \"supplier\",\n  \"entity_id\": 1,\n  \"amount\": 5000\n}" }
+              }
+            },
+            {
+              "name": "Process Settlement",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/payouts/settlements/:id/process"
+              }
+            },
+            {
+              "name": "Transaction Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/transactions/stats" }
+            },
+            {
+              "name": "Transactions List",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/transactions" }
+            },
+            {
+              "name": "Wallet Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/wallet/stats" }
+            },
+            {
+              "name": "Wallet List",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/wallet" }
+            },
+            {
+              "name": "Get Entity Wallet",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payouts/wallet/:entityType/:entityId" }
+            },
+            {
+              "name": "COD Remit",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/payouts/cod-remit",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"order_ids\": [1, 2, 3]\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payment Config",
+          "item": [
+            {
+              "name": "Get Payment Config",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/payment-config" }
+            },
+            {
+              "name": "Update Payment Config",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/payment-config",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"cod_enabled\": true,\n  \"prepaid_enabled\": true\n}" }
+              }
+            },
+            {
+              "name": "Get Collection Account",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/platform-collection-account" }
+            },
+            {
+              "name": "Update Collection Account",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/platform-collection-account",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"account_name\": \"Unicsi\",\n  \"account_number\": \"123456\",\n  \"ifsc\": \"SBIN0001\",\n  \"upi_id\": \"unicsi@upi\"\n}" }
+              }
+            },
+            {
+              "name": "Upload QR Code",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/platform-collection-account/qr",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [{ "key": "qrCode", "type": "file", "src": "" }]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logistics",
+          "item": [
+            {
+              "name": "Get Courier Partners",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/logistics/partners" }
+            },
+            {
+              "name": "Add Courier Partner",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/logistics/partners",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Delhivery\",\n  \"code\": \"delhivery\",\n  \"is_active\": true\n}" }
+              }
+            },
+            {
+              "name": "Check Serviceability",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/admin/logistics/serviceability/check?from=400001&to=110001&payment_mode=prepaid&shipment_type=forward",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "logistics", "serviceability", "check"],
+                  "query": [
+                    { "key": "from", "value": "400001" },
+                    { "key": "to", "value": "110001" },
+                    { "key": "payment_mode", "value": "prepaid" },
+                    { "key": "shipment_type", "value": "forward" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Calculate Rates",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/logistics/rates/calculate" }
+            },
+            {
+              "name": "Get Rate Cards",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/logistics/rates" }
+            },
+            {
+              "name": "Create Rate Card",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/logistics/rates",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"courier_id\": 1,\n  \"zone\": \"local\",\n  \"base_weight\": 0.5,\n  \"base_rate\": 40\n}" }
+              }
+            },
+            {
+              "name": "Get COD Settings",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/logistics/cod" }
+            },
+            {
+              "name": "Update COD Settings",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/logistics/cod",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"cod_charge\": 50,\n  \"cod_percentage\": 2\n}" }
+              }
+            },
+            {
+              "name": "Generate AWB",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/logistics/awb/generate",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"courier_id\": 1,\n  \"count\": 10\n}" }
+              }
+            },
+            {
+              "name": "Assign AWB",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/logistics/awb/assign",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD123\"\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "NDR",
+          "item": [
+            {
+              "name": "Get NDR Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/ndr/stats" }
+            },
+            {
+              "name": "Get All NDR Cases",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/admin/ndr?page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "ndr"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "10" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get NDR by ID",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/ndr/:ndr_id" }
+            },
+            {
+              "name": "Get NDR by AWB",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/ndr/awb/:awb" }
+            },
+            {
+              "name": "Create NDR Case",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/ndr",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"order_item_id\": 1,\n  \"reason\": \"customer_not_reachable\",\n  \"remarks\": \"Called 3 times\"\n}" }
+              }
+            },
+            {
+              "name": "Update NDR Case",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/ndr/:ndr_id",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"resolved\",\n  \"action\": \"reattempt\"\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Returns",
+          "item": [
+            {
+              "name": "Get Return Stats",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/returns/stats" }
+            },
+            {
+              "name": "Get All Returns",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/returns" }
+            },
+            {
+              "name": "Get Return by ID",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/returns/:return_id" }
+            },
+            {
+              "name": "Create Return",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/returns",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD123\",\n  \"reason\": \"defective\"\n}" }
+              }
+            },
+            {
+              "name": "Approve Return",
+              "request": { "method": "PUT", "url": "{{baseUrl}}/admin/returns/:return_id/approve" }
+            },
+            {
+              "name": "Reject Return",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/returns/:return_id/reject",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Return window expired\"\n}" }
+              }
+            },
+            {
+              "name": "Update Return Status",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/returns/:return_id/status",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"picked_up\"\n}" }
+              }
+            },
+            {
+              "name": "Initiate Refund",
+              "request": { "method": "PUT", "url": "{{baseUrl}}/admin/returns/:return_id/refund" }
+            },
+            {
+              "name": "Complete Refund",
+              "request": { "method": "PUT", "url": "{{baseUrl}}/admin/returns/:return_id/refund-complete" }
+            },
+            {
+              "name": "Cancel Return",
+              "request": { "method": "PUT", "url": "{{baseUrl}}/admin/returns/:return_id/cancel" }
+            }
+          ]
+        },
+        {
+          "name": "Reports",
+          "item": [
+            {
+              "name": "Dashboard",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/dashboard" }
+            },
+            {
+              "name": "Sales",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/sales" }
+            },
+            {
+              "name": "Suppliers",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/suppliers" }
+            },
+            {
+              "name": "Dropshippers",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/dropshippers" }
+            },
+            {
+              "name": "Products",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/products" }
+            },
+            {
+              "name": "Payments",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/payments" }
+            },
+            {
+              "name": "Shipping",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/shipping" }
+            },
+            {
+              "name": "Returns",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/returns" }
+            },
+            {
+              "name": "Inventory",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/inventory" }
+            },
+            {
+              "name": "GST",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/gst" }
+            },
+            {
+              "name": "P&L",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/pnl" }
+            },
+            {
+              "name": "Export Orders",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/export/orders" }
+            }
+          ]
+        },
+        {
+          "name": "Bulk Order Config",
+          "item": [
+            {
+              "name": "Get Config",
+              "request": { "method": "GET", "url": "{{baseUrl}}/admin/config/bulk-order" }
+            },
+            {
+              "name": "Create Config",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/config/bulk-order",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"min_quantity\": 10,\n  \"max_quantity\": 1000\n}" }
+              }
+            },
+            {
+              "name": "Update Config",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/admin/config/bulk-order",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"min_quantity\": 5\n}" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bank Details",
+          "item": [
+            {
+              "name": "Create Admin Bank Details",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/admin/bank-details",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"account_name\": \"Unicsi\",\n  \"account_number\": \"123456789\",\n  \"ifsc_code\": \"SBIN0001234\",\n  \"bank_name\": \"SBI\"\n}" }
+              }
+            },
+            {
+              "name": "Update Admin Bank Details",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/admin/bank-details",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"account_name\": \"Updated\"\n}" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Velocity Logistics",
+      "item": [
+        {
+          "name": "Create Warehouse",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/warehouse",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Main Warehouse\",\n  \"phone_number\": \"9876543210\",\n  \"email\": \"warehouse@example.com\",\n  \"contact_person\": \"John\",\n  \"address_attributes\": {\n    \"street_address\": \"123 Main St\",\n    \"zip\": \"400001\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\"\n  }\n}" }
+          }
+        },
+        {
+          "name": "Check Serviceability",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/serviceability",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"from\": \"400001\",\n  \"to\": \"110001\",\n  \"payment_mode\": \"prepaid\",\n  \"shipment_type\": \"forward\"\n}" }
+          }
+        },
+        {
+          "name": "Create Forward Shipment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/shipment/forward",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD123\",\n  \"order_date\": \"2026-04-29\",\n  \"billing_customer_name\": \"Customer\",\n  \"billing_address\": \"456 St\",\n  \"billing_city\": \"Delhi\",\n  \"billing_pincode\": \"110001\",\n  \"billing_state\": \"Delhi\",\n  \"billing_country\": \"India\",\n  \"billing_phone\": \"9876543210\",\n  \"order_items\": [],\n  \"payment_method\": \"prepaid\",\n  \"sub_total\": 999,\n  \"length\": 20,\n  \"breadth\": 15,\n  \"height\": 10,\n  \"weight\": 0.5,\n  \"warehouse_id\": 1\n}" }
+          }
+        },
+        {
+          "name": "Assign Forward Courier",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/order/forward/assign-courier",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"shipment_id\": \"SHIP123\",\n  \"carrier_id\": \"CARRIER1\"\n}" }
+          }
+        },
+        {
+          "name": "Create Reverse Shipment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/shipment/reverse",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD123\",\n  \"pickup_customer_name\": \"Customer\",\n  \"pickup_address\": \"456 St\",\n  \"pickup_city\": \"Delhi\",\n  \"pickup_pincode\": \"110001\",\n  \"pickup_state\": \"Delhi\",\n  \"pickup_country\": \"India\",\n  \"pickup_phone\": \"9876543210\",\n  \"shipping_customer_name\": \"Warehouse\",\n  \"shipping_address\": \"123 Main\",\n  \"shipping_city\": \"Mumbai\",\n  \"shipping_pincode\": \"400001\",\n  \"shipping_state\": \"Maharashtra\",\n  \"shipping_country\": \"India\",\n  \"shipping_phone\": \"9876543210\",\n  \"warehouse_id\": 1\n}" }
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/cancel",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"awbs\": [\"AWB123\"]\n}" }
+          }
+        },
+        {
+          "name": "Track Orders",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/track",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"awbs\": [\"AWB123\", \"AWB456\"]\n}" }
+          }
+        },
+        {
+          "name": "Get Rates",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/rates",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"journey_type\": \"forward\",\n  \"origin_pincode\": \"400001\",\n  \"destination_pincode\": \"110001\",\n  \"dead_weight\": 0.5,\n  \"length\": 20,\n  \"width\": 15,\n  \"height\": 10,\n  \"payment_method\": \"prepaid\"\n}" }
+          }
+        },
+        {
+          "name": "Summary Report",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/reports",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"start_date_time\": \"2026-04-01T00:00:00Z\",\n  \"end_date_time\": \"2026-04-30T23:59:59Z\",\n  \"shipment_type\": \"forward\"\n}" }
+          }
+        },
+        {
+          "name": "Get Shipments",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/shipments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"page\": 1,\n  \"limit\": 10\n}" }
+          }
+        },
+        {
+          "name": "Get Returns",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/returns",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"page\": 1,\n  \"limit\": 10\n}" }
+          }
+        },
+        {
+          "name": "NDR Reattempt",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/ndr/reattempt",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"awb\": \"AWB123\"\n}" }
+          }
+        },
+        {
+          "name": "NDR Initiate RTO",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/velocity/ndr/rto",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"awb\": \"AWB123\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Shipfast - Status Change",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/shipfast",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{shipfastWebhookSecret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"event\": \"status_change\",\n  \"event_id\": \"c52d71e5-b1a9-40f0-9d14-f045900261e8\",\n  \"event_timestamp\": \"2026-04-29T16:46:11+05:30\",\n  \"data\": {\n    \"shipment_id\": \"SHI0VLEM0TZJO\",\n    \"tracking_number\": \"PD9148818\",\n    \"order_id\": \"ORD3LNLIWZJ44\",\n    \"order_external_id\": \"order-101\",\n    \"carrier_id\": \"\",\n    \"status\": \"delivered\",\n    \"sub_status\": \"\",\n    \"carrier_name\": \"Delhivery\",\n    \"ndr_reason\": \"\",\n    \"estimated_delivery_date\": \"2026-04-30T12:00:00+05:30\",\n    \"original_edd\": \"\",\n    \"shipment_type\": \"forward\",\n    \"tracking_url\": \"https://shipfast.in/track/PD9148818\"\n  }\n}" }
+          }
+        },
+        {
+          "name": "Shipfast - Tracking Addition",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/shipfast",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{shipfastWebhookSecret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"event\": \"tracking_addition\",\n  \"event_id\": \"a2f7a9e3-1f0f-40ae-bb47-e7e4c4efd2a8\",\n  \"event_timestamp\": \"2026-04-29T16:56:53+05:30\",\n  \"data\": {\n    \"shipment_id\": \"SHIMRWMQRRLX3\",\n    \"tracking_number\": \"PD9147374\",\n    \"order_id\": \"ORDGLNYNF5OB4\",\n    \"order_external_id\": \"order-103\",\n    \"status\": \"in_transit\",\n    \"carrier_id\": \"\",\n    \"sub_status\": \"\",\n    \"carrier_name\": \"Delhivery\",\n    \"new_tracking\": {\n      \"tracking_id\": \"TRAAZFIO8XGUC\",\n      \"event_date_time\": \"2026-04-29T16:56:53+05:30\",\n      \"location\": \"Mumbai Hub\",\n      \"remarks\": \"Arrived at hub\"\n    },\n    \"tracking_url\": \"https://shipfast.in/track/PD9147374\"\n  }\n}" }
+          }
+        },
+        {
+          "name": "Shipfast - QC Update",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/shipfast",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{shipfastWebhookSecret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"event\": \"qc_update\",\n  \"event_id\": \"8001dff1-56c5-4faf-8dbf-78b11589f552\",\n  \"event_timestamp\": \"2026-04-29T17:18:40+05:30\",\n  \"data\": {\n    \"shipment_id\": \"SHIJGWXLVRLTI\",\n    \"tracking_number\": \"VELR1290054485\",\n    \"order_id\": \"ORDGLNYNF5OB4\",\n    \"order_external_id\": \"order-103\",\n    \"qc_status\": \"failed\",\n    \"carrier_id\": \"\",\n    \"qc_failure_reason\": \"Damaged packaging\",\n    \"qc_images\": [\"https://img.shipfast.in/qc1.jpg\"],\n    \"status\": \"return_qc_failed\",\n    \"sub_status\": \"\",\n    \"shipment_type\": \"return\",\n    \"carrier_name\": \"EKart\"\n  }\n}" }
+          }
+        },
+        {
+          "name": "Courier Tracking - Status Update",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/courier-tracking",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{courierWebhookSecret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"awb\": \"VEL123456789\",\n  \"courier_status\": \"delivered\",\n  \"courier_name\": \"Velocity\",\n  \"location\": \"Delhi Hub\",\n  \"timestamp\": \"2026-04-29T10:00:00Z\",\n  \"remarks\": \"Delivered to customer\",\n  \"ndr_reason\": \"\"\n}" }
+          }
+        },
+        {
+          "name": "Courier Tracking - Bulk",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/courier-tracking/bulk",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{courierWebhookSecret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"updates\": [\n    {\n      \"awb\": \"VEL123\",\n      \"courier_status\": \"in_transit\",\n      \"courier_name\": \"Velocity\",\n      \"location\": \"Mumbai\"\n    },\n    {\n      \"awb\": \"VEL456\",\n      \"courier_status\": \"delivered\",\n      \"courier_name\": \"Velocity\",\n      \"location\": \"Delhi\"\n    }\n  ]\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Marketplace (Public)",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/marketplace/products",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/marketplace/products/:productId",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories (Public)",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/categories?active=true&withCount=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"],
+              "query": [
+                { "key": "active", "value": "true" },
+                { "key": "withCount", "value": "true" }
+              ]
+            },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Get Unread Count",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications/unread-count"
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/:id/read"
+          }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/notifications/:id"
+          }
+        },
+        {
+          "name": "Send Notification (Admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/notifications/send",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"title\": \"Order Update\",\n  \"message\": \"Your order has been shipped\"\n}" }
+          }
+        },
+        {
+          "name": "Broadcast (Admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/notifications/broadcast",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Platform Update\",\n  \"message\": \"New features available!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8000/health",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    }
+  ]
+}

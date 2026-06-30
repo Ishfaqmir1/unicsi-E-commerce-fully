@@ -1,0 +1,10 @@
+# Ignore folder for untracked files
+untracked_files/
+node_modules
+.env
+uploads
+ca.pem
+postman
+docs
+scripts
+tests

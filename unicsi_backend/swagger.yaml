@@ -1,0 +1,3519 @@
+openapi: 3.0.3
+info:
+  title: Unicsi Backend API
+  description: Complete API documentation for the Unicsi dropshipping platform
+  version: 1.0.0
+  contact:
+    name: Unicsi Team
+
+servers:
+  - url: https://apis.unicsi.com/api/v1
+    description: Production
+  - url: http://localhost:8000/api/v1
+    description: Local Development
+
+tags:
+  - name: Auth
+    description: Authentication & user management
+  - name: Supplier - Auth
+    description: Supplier authentication
+  - name: Supplier - Profile
+    description: Supplier profile & KYC
+  - name: Supplier - Products
+    description: Supplier product management
+  - name: Supplier - Orders
+    description: Supplier order management
+  - name: Supplier - Warehouses
+    description: Supplier warehouse & inventory
+  - name: Supplier - Reports
+    description: Supplier reports & analytics
+  - name: Supplier - Wallet
+    description: Supplier wallet & payments
+  - name: Supplier - Support
+    description: Supplier support tickets
+  - name: Dropshipper - Profile
+    description: Dropshipper profile & KYC
+  - name: Dropshipper - Shopify
+    description: Shopify store integration
+  - name: Dropshipper - Orders
+    description: Dropshipper order management
+  - name: Dropshipper - Products
+    description: Dropshipper product management
+  - name: Dropshipper - Reports
+    description: Dropshipper reports & analytics
+  - name: Dropshipper - Wallet
+    description: Dropshipper wallet & payments
+  - name: Admin - Dashboard
+    description: Admin dashboard & config
+  - name: Admin - Products
+    description: Admin product management
+  - name: Admin - Suppliers
+    description: Admin supplier management
+  - name: Admin - Dropshippers
+    description: Admin dropshipper/reseller management
+  - name: Admin - Orders
+    description: Admin bulk order management
+  - name: Admin - Payouts
+    description: Admin payouts & settlements
+  - name: Admin - Reports
+    description: Admin reports
+  - name: Admin - RBAC
+    description: Role-based access control
+  - name: Admin - Categories
+    description: Category management
+  - name: Admin - Support
+    description: Admin support ticket management
+  - name: Logistics
+    description: Logistics & shipping management
+  - name: NDR
+    description: Non-delivery report management
+  - name: Returns
+    description: Return order management
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+        message:
+          type: string
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+
+paths:
+  # ═══════════════════════════════════════════════
+  #  AUTH
+  # ═══════════════════════════════════════════════
+  /auth/send-otp:
+    post:
+      tags: [Auth]
+      summary: Send OTP to email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: OTP sent successfully
+
+  /auth/verify-otp:
+    post:
+      tags: [Auth]
+      summary: Verify OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email:
+                  type: string
+                  format: email
+                otp:
+                  type: string
+      responses:
+        '200':
+          description: OTP verified
+
+  /auth/signup:
+    post:
+      tags: [Auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, role, otp]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                role:
+                  type: string
+                  enum: [RESELLER]
+                otp:
+                  type: string
+      responses:
+        '201':
+          description: User created
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login user (dropshipper/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                loginAs:
+                  type: string
+                  enum: [RESELLER, SUPPLIER, ADMIN]
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  token:
+                    type: string
+                  refreshToken:
+                    type: string
+                  data:
+                    type: object
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout user
+      responses:
+        '200':
+          description: Logged out
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh JWT token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current user details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User details with role and permissions
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - AUTH
+  # ═══════════════════════════════════════════════
+  /suppliers/send-otp:
+    post:
+      tags: [Supplier - Auth]
+      summary: Send OTP for supplier registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: OTP sent
+
+  /suppliers/verify-otp:
+    post:
+      tags: [Supplier - Auth]
+      summary: Verify supplier OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email:
+                  type: string
+                otp:
+                  type: string
+      responses:
+        '200':
+          description: OTP verified
+
+  /suppliers/register:
+    post:
+      tags: [Supplier - Auth]
+      summary: Register new supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, number]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                number:
+                  type: string
+      responses:
+        '201':
+          description: Supplier registered
+
+  /suppliers/login:
+    post:
+      tags: [Supplier - Auth]
+      summary: Supplier login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [emailOrNumber, password]
+              properties:
+                emailOrNumber:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  token:
+                    type: string
+                  refreshToken:
+                    type: string
+                  data:
+                    type: object
+
+  /suppliers/logout:
+    post:
+      tags: [Supplier - Auth]
+      summary: Supplier logout
+      responses:
+        '200':
+          description: Logged out
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - PROFILE & KYC
+  # ═══════════════════════════════════════════════
+  /suppliers/profile/personalDetails:
+    get:
+      tags: [Supplier - Profile]
+      summary: Get supplier profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Supplier profile data
+    put:
+      tags: [Supplier - Profile]
+      summary: Update supplier profile
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                number:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+
+  /suppliers/profile/changePassword:
+    put:
+      tags: [Supplier - Profile]
+      summary: Change supplier password
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [oldPassword, newPassword]
+              properties:
+                oldPassword:
+                  type: string
+                newPassword:
+                  type: string
+      responses:
+        '200':
+          description: Password changed
+
+  /suppliers/kyc/status:
+    get:
+      tags: [Supplier - Profile]
+      summary: Get supplier KYC status
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC status
+
+  /suppliers/kyc/submit:
+    post:
+      tags: [Supplier - Profile]
+      summary: Submit supplier KYC
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC submitted
+
+  /suppliers/stores/bankAccountDetails:
+    get:
+      tags: [Supplier - Profile]
+      summary: Get bank account details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bank details
+    post:
+      tags: [Supplier - Profile]
+      summary: Add bank account details
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accountNumber:
+                  type: string
+                ifscCode:
+                  type: string
+                accountHolderName:
+                  type: string
+                bankName:
+                  type: string
+      responses:
+        '200':
+          description: Bank details saved
+    put:
+      tags: [Supplier - Profile]
+      summary: Update bank account details
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Bank details updated
+
+  /suppliers/stores/gstDetails:
+    get:
+      tags: [Supplier - Profile]
+      summary: Get GST details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: GST details
+    post:
+      tags: [Supplier - Profile]
+      summary: Add GST/PAN/Aadhaar details
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                gstNumber:
+                  type: string
+                gstCertificate:
+                  type: string
+                  format: binary
+                panCardNumber:
+                  type: string
+                panCardFrontImage:
+                  type: string
+                  format: binary
+                panCardBackImage:
+                  type: string
+                  format: binary
+                aadhaarNumber:
+                  type: string
+                aadhaarFrontImage:
+                  type: string
+                  format: binary
+                aadhaarBackImage:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Details saved
+
+  /suppliers/platform-payment-details:
+    get:
+      tags: [Supplier - Profile]
+      summary: Get platform payment details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Platform payment info
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - PRODUCTS
+  # ═══════════════════════════════════════════════
+  /suppliers/stores/products:
+    post:
+      tags: [Supplier - Products]
+      summary: Add new product
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                category_id:
+                  type: string
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                videos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Product created
+    get:
+      tags: [Supplier - Products]
+      summary: List supplier products
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Product list
+
+  /suppliers/stores/products/bulk-price-reminders:
+    get:
+      tags: [Supplier - Products]
+      summary: Get bulk price refresh reminders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Reminder list
+
+  /suppliers/stores/products/{product_id}:
+    get:
+      tags: [Supplier - Products]
+      summary: Get single product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product details
+    put:
+      tags: [Supplier - Products]
+      summary: Update product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Product updated
+    delete:
+      tags: [Supplier - Products]
+      summary: Delete product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product deleted
+
+  /suppliers/stores/products/{product_id}/variants:
+    post:
+      tags: [Supplier - Products]
+      summary: Add product variants
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Variants added
+
+  /suppliers/stores/variants/{variant_id}/images:
+    post:
+      tags: [Supplier - Products]
+      summary: Add variant images
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: variant_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Images added
+
+  /suppliers/source-requests/submitted:
+    get:
+      tags: [Supplier - Products]
+      summary: Get submitted source requests
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Source request list
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - ORDERS
+  # ═══════════════════════════════════════════════
+  /suppliers/stores/shopify-orders:
+    get:
+      tags: [Supplier - Orders]
+      summary: Get all Shopify orders for supplier
+      description: Returns orders where dropshipper_order_status != 'Pending'
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Order list with pagination
+
+  /suppliers/stores/shopify-orders/{orderId}/status:
+    put:
+      tags: [Supplier - Orders]
+      summary: Update order status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [Dispatched, In_Transit, Delivered]
+      responses:
+        '200':
+          description: Status updated
+
+  /suppliers/stores/bulk-orders/{orderId}/status:
+    put:
+      tags: [Supplier - Orders]
+      summary: Update bulk order status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Bulk order status updated
+
+  /suppliers/bulk-orders:
+    get:
+      tags: [Supplier - Orders]
+      summary: Get supplier bulk orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bulk order list
+
+  /suppliers/stores/create-shipment:
+    post:
+      tags: [Supplier - Orders]
+      summary: Create shipment
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Shipment created
+
+  /suppliers/stores/generate-label:
+    post:
+      tags: [Supplier - Orders]
+      summary: Generate shipping label
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId:
+                  type: string
+      responses:
+        '200':
+          description: Label generated
+
+  /suppliers/stores/bulk-orders/generate-label:
+    post:
+      tags: [Supplier - Orders]
+      summary: Generate bulk order shipping label
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Label generated
+
+  /suppliers/stores/ndr-cases:
+    get:
+      tags: [Supplier - Orders]
+      summary: Get NDR cases for supplier
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: NDR case list
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - WAREHOUSES & INVENTORY
+  # ═══════════════════════════════════════════════
+  /suppliers/stores/warehouses:
+    post:
+      tags: [Supplier - Warehouses]
+      summary: Create warehouse
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Warehouse created
+    get:
+      tags: [Supplier - Warehouses]
+      summary: List warehouses
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Warehouse list
+
+  /suppliers/stores/warehouses/{warehouse_id}:
+    put:
+      tags: [Supplier - Warehouses]
+      summary: Update warehouse
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: warehouse_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Warehouse updated
+    delete:
+      tags: [Supplier - Warehouses]
+      summary: Delete warehouse
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: warehouse_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Warehouse deleted
+
+  /suppliers/stores/warehouses/{warehouse_id}/toggle:
+    put:
+      tags: [Supplier - Warehouses]
+      summary: Toggle warehouse active/inactive
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: warehouse_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status toggled
+
+  /suppliers/stores/inventory:
+    post:
+      tags: [Supplier - Warehouses]
+      summary: Create inventory entry
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Inventory created
+    get:
+      tags: [Supplier - Warehouses]
+      summary: Get inventory (filtered)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Inventory list
+
+  /suppliers/stores/inventory/sku/{sku}:
+    get:
+      tags: [Supplier - Warehouses]
+      summary: Get inventory by SKU
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: sku
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Inventory details
+
+  /suppliers/stores/inventory/{sku}:
+    put:
+      tags: [Supplier - Warehouses]
+      summary: Update inventory stock
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: sku
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Stock updated
+    delete:
+      tags: [Supplier - Warehouses]
+      summary: Delete inventory
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: sku
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Inventory deleted
+
+  /suppliers/stores/add-warehouse/logistic:
+    post:
+      tags: [Supplier - Warehouses]
+      summary: Add logistics details to warehouse
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logistics added
+
+  /suppliers/stores/state:
+    post:
+      tags: [Supplier - Warehouses]
+      summary: Get states by country
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: State list
+
+  /suppliers/stores/city:
+    post:
+      tags: [Supplier - Warehouses]
+      summary: Get cities by state
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: City list
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - REPORTS
+  # ═══════════════════════════════════════════════
+  /suppliers/reports/overview:
+    get:
+      tags: [Supplier - Reports]
+      summary: Supplier report overview
+      description: Order stats, revenue, products, returns (excludes Pending dropshipper orders)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Report data
+
+  /suppliers/reports/sales:
+    get:
+      tags: [Supplier - Reports]
+      summary: Supplier sales time series
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: group_by
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+      responses:
+        '200':
+          description: Sales time series data
+
+  /suppliers/reports/top-products:
+    get:
+      tags: [Supplier - Reports]
+      summary: Supplier top products
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Top products data
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - WALLET
+  # ═══════════════════════════════════════════════
+  /suppliers/wallet/balance:
+    get:
+      tags: [Supplier - Wallet]
+      summary: Get wallet balance
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Wallet balance
+
+  /suppliers/wallet/transactions:
+    get:
+      tags: [Supplier - Wallet]
+      summary: Get transaction history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Transaction list
+
+  /suppliers/wallet/settlements:
+    get:
+      tags: [Supplier - Wallet]
+      summary: Get settlements
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Settlement list
+
+  /suppliers/admin/bank-details:
+    get:
+      tags: [Supplier - Wallet]
+      summary: Get admin bank details (for payment)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Admin bank details
+
+  /suppliers/upload-bilti:
+    post:
+      tags: [Supplier - Wallet]
+      summary: Upload bilti images
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                biltiImages:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Bilti uploaded
+
+  # ═══════════════════════════════════════════════
+  #  SUPPLIER - SUPPORT
+  # ═══════════════════════════════════════════════
+  /suppliers/support/tickets:
+    get:
+      tags: [Supplier - Support]
+      summary: List support tickets
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Ticket list
+    post:
+      tags: [Supplier - Support]
+      summary: Create support ticket
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                description:
+                  type: string
+                priority:
+                  type: string
+                  enum: [low, medium, high]
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Ticket created
+
+  /suppliers/support/tickets/{ticket_id}:
+    get:
+      tags: [Supplier - Support]
+      summary: Get support ticket detail
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: ticket_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ticket details
+
+  # ═══════════════════════════════════════════════
+  #  DROPSHIPPER - PROFILE & KYC
+  # ═══════════════════════════════════════════════
+  /dropshipper/profile/personalDetails:
+    get:
+      tags: [Dropshipper - Profile]
+      summary: Get dropshipper profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile data
+    put:
+      tags: [Dropshipper - Profile]
+      summary: Update dropshipper profile
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                phone_number:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+
+  /dropshipper/profile/changePassword:
+    put:
+      tags: [Dropshipper - Profile]
+      summary: Change password
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [oldPassword, newPassword]
+              properties:
+                oldPassword:
+                  type: string
+                newPassword:
+                  type: string
+      responses:
+        '200':
+          description: Password changed
+
+  /dropshipper/kyc/status:
+    get:
+      tags: [Dropshipper - Profile]
+      summary: Get KYC status
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC status
+
+  /dropshipper/kyc/submit:
+    post:
+      tags: [Dropshipper - Profile]
+      summary: Submit KYC
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC submitted
+
+  /dropshipper/stores/bankAccountDetails:
+    get:
+      tags: [Dropshipper - Profile]
+      summary: Get bank account details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bank details
+    post:
+      tags: [Dropshipper - Profile]
+      summary: Save bank account details
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Bank details saved
+    put:
+      tags: [Dropshipper - Profile]
+      summary: Update bank account details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bank details updated
+
+  /dropshipper/stores/gstDetails:
+    get:
+      tags: [Dropshipper - Profile]
+      summary: Get GST details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: GST details
+    post:
+      tags: [Dropshipper - Profile]
+      summary: Save GST details
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: GST details saved
+    put:
+      tags: [Dropshipper - Profile]
+      summary: Update GST details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: GST details updated
+
+  # ═══════════════════════════════════════════════
+  #  DROPSHIPPER - SHOPIFY
+  # ═══════════════════════════════════════════════
+  /dropshipper/shopify/get-store:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get connected Shopify store info
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Store info
+
+  /dropshipper/shopify/get-products:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get Shopify products
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Product list
+
+  /dropshipper/shopify/push-product:
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Push product to Shopify store
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id]
+              properties:
+                product_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Product pushed
+
+  /dropshipper/shopify/secrets:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get Shopify API secrets
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Secrets
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Save Shopify API secrets
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Secrets saved
+
+  /dropshipper/shopify/access-token:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get Shopify access token
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Access token
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Save Shopify access token
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Token saved
+
+  /dropshipper/shopify/access-token/{storeId}:
+    put:
+      tags: [Dropshipper - Shopify]
+      summary: Update Shopify store details
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: storeId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store updated
+    delete:
+      tags: [Dropshipper - Shopify]
+      summary: Remove Shopify store
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: storeId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store removed
+
+  /dropshipper/shopify/settings:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get Shopify manager settings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Settings
+    put:
+      tags: [Dropshipper - Shopify]
+      summary: Update Shopify manager settings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Settings updated
+
+  /dropshipper/shopify/install:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get Shopify OAuth install URL
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Install URL
+
+  /dropshipper/shopify/callback:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Shopify OAuth callback
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: OAuth completed
+
+  /dropshipper/shopify/mrp-update:
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Update Shopify product MRP
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: MRP updated
+
+  /dropshipper/shopify/product-history:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: Get product push history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Push history
+
+  /dropshipper/shopify/webhook/register:
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Register Shopify webhook
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Webhook registered
+
+  /dropshipper/shopify/webhook/unregister:
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Unregister Shopify webhook
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Webhook unregistered
+
+  /dropshipper/shopify/webhooks:
+    get:
+      tags: [Dropshipper - Shopify]
+      summary: List registered webhooks
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Webhook list
+
+  /dropshipper/shopify/create-orders-webhook:
+    post:
+      tags: [Dropshipper - Shopify]
+      summary: Receive Shopify order creation webhook
+      description: Called by Shopify when a new order is created
+      responses:
+        '200':
+          description: Webhook processed
+
+  # ═══════════════════════════════════════════════
+  #  DROPSHIPPER - ORDERS
+  # ═══════════════════════════════════════════════
+  /dropshipper/shopify/orders:
+    get:
+      tags: [Dropshipper - Orders]
+      summary: Get dropshipper Shopify orders
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Order list
+
+  /dropshipper/shopify/orders/{orderId}/confirm:
+    put:
+      tags: [Dropshipper - Orders]
+      summary: Confirm a Shopify order
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Order confirmed
+
+  /dropshipper/shopify/orders/sync-confirmed:
+    post:
+      tags: [Dropshipper - Orders]
+      summary: Sync confirmed orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Orders synced
+
+  /dropshipper/shopify/orders/status/{status}:
+    get:
+      tags: [Dropshipper - Orders]
+      summary: Get orders by status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: status
+          required: true
+          schema:
+            type: string
+            enum: [Pending, Confirmed, Shipped, In_Transit, Closed, Cancelled, Refunded]
+      responses:
+        '200':
+          description: Orders filtered by status
+
+  /dropshipper/shopify/orders/{orderId}/track:
+    get:
+      tags: [Dropshipper - Orders]
+      summary: Track order shipment
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tracking info
+
+  /dropshipper/shopify/sync/orders:
+    get:
+      tags: [Dropshipper - Orders]
+      summary: Sync orders from Shopify
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Orders synced
+
+  /dropshipper/analytics/orders-overview:
+    get:
+      tags: [Dropshipper - Orders]
+      summary: Bulk order analytics overview
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Analytics data
+
+  /dropshipper/ndr:
+    get:
+      tags: [Dropshipper - Orders]
+      summary: Get NDR cases
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: NDR case list
+
+  # ═══════════════════════════════════════════════
+  #  DROPSHIPPER - PRODUCTS
+  # ═══════════════════════════════════════════════
+  /dropshipper/products:
+    get:
+      tags: [Dropshipper - Products]
+      summary: List all dropshipper products
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Product list
+
+  /dropshipper/products/category/{categoryId}:
+    get:
+      tags: [Dropshipper - Products]
+      summary: Get products by category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Products in category
+
+  /dropshipper/products/{product_id}:
+    get:
+      tags: [Dropshipper - Products]
+      summary: Get product by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product details
+
+  /dropshipper/bulk/orders:
+    post:
+      tags: [Dropshipper - Products]
+      summary: Create bulk order
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Bulk order created
+
+  /dropshipper/bulk/orders/bank-details/{productId}:
+    get:
+      tags: [Dropshipper - Products]
+      summary: Get bank details for bulk order payment
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Bank details
+
+  /dropshipper/source-requests:
+    post:
+      tags: [Dropshipper - Products]
+      summary: Submit product source request
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Request submitted
+
+  /dropshipper/admin/bank-details:
+    get:
+      tags: [Dropshipper - Products]
+      summary: Get admin bank details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Admin bank details
+
+  # ═══════════════════════════════════════════════
+  #  DROPSHIPPER - REPORTS
+  # ═══════════════════════════════════════════════
+  /dropshipper/reports/overview:
+    get:
+      tags: [Dropshipper - Reports]
+      summary: Dropshipper report overview
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Report data
+
+  /dropshipper/reports/sales:
+    get:
+      tags: [Dropshipper - Reports]
+      summary: Dropshipper sales time series
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: group_by
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+      responses:
+        '200':
+          description: Sales data
+
+  /dropshipper/reports/top-products:
+    get:
+      tags: [Dropshipper - Reports]
+      summary: Dropshipper top products
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Top products
+
+  # ═══════════════════════════════════════════════
+  #  DROPSHIPPER - WALLET
+  # ═══════════════════════════════════════════════
+  /dropshipper/wallet/balance:
+    get:
+      tags: [Dropshipper - Wallet]
+      summary: Get wallet balance
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Balance
+
+  /dropshipper/wallet/transactions:
+    get:
+      tags: [Dropshipper - Wallet]
+      summary: Get transaction history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Transactions
+
+  /dropshipper/wallet/settlements:
+    get:
+      tags: [Dropshipper - Wallet]
+      summary: Get settlements
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Settlements
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - DASHBOARD & CONFIG
+  # ═══════════════════════════════════════════════
+  /admin/dashboard/stats:
+    get:
+      tags: [Admin - Dashboard]
+      summary: Get dashboard statistics
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Dashboard stats
+
+  /admin/config/bulk-order:
+    get:
+      tags: [Admin - Dashboard]
+      summary: Get bulk order config
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Config
+    post:
+      tags: [Admin - Dashboard]
+      summary: Create bulk order config
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Config created
+    put:
+      tags: [Admin - Dashboard]
+      summary: Upsert bulk order config
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Config updated
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - RBAC
+  # ═══════════════════════════════════════════════
+  /admin/access/permissions:
+    get:
+      tags: [Admin - RBAC]
+      summary: List permission catalog
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Permission list
+
+  /admin/access/roles:
+    get:
+      tags: [Admin - RBAC]
+      summary: List roles
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Role list
+    post:
+      tags: [Admin - RBAC]
+      summary: Create role
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Role created
+
+  /admin/access/roles/{role_id}:
+    patch:
+      tags: [Admin - RBAC]
+      summary: Update role
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: role_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Role updated
+    delete:
+      tags: [Admin - RBAC]
+      summary: Delete role
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: role_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Role deleted
+
+  /admin/access/members:
+    get:
+      tags: [Admin - RBAC]
+      summary: List members
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Member list
+    post:
+      tags: [Admin - RBAC]
+      summary: Create member
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Member created
+
+  /admin/access/members/{user_id}:
+    patch:
+      tags: [Admin - RBAC]
+      summary: Update member
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Member updated
+    delete:
+      tags: [Admin - RBAC]
+      summary: Delete member
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Member deleted
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - PRODUCTS
+  # ═══════════════════════════════════════════════
+  /admin/products/get-pending-products:
+    get:
+      tags: [Admin - Products]
+      summary: List pending products
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Pending product list
+
+  /admin/products/pending/stats:
+    get:
+      tags: [Admin - Products]
+      summary: Pending product stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/products/get-live-products:
+    get:
+      tags: [Admin - Products]
+      summary: List live products
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Live product list
+
+  /admin/products/live/stats:
+    get:
+      tags: [Admin - Products]
+      summary: Live product stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/products/rejected:
+    get:
+      tags: [Admin - Products]
+      summary: List rejected products
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Rejected products
+
+  /admin/products/rejected/stats:
+    get:
+      tags: [Admin - Products]
+      summary: Rejected product stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/products/{product_id}:
+    get:
+      tags: [Admin - Products]
+      summary: Get product by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product details
+    delete:
+      tags: [Admin - Products]
+      summary: Archive live product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product archived
+
+  /admin/products/{product_id}/approve:
+    post:
+      tags: [Admin - Products]
+      summary: Approve product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product approved
+
+  /admin/products/{product_id}/reject:
+    post:
+      tags: [Admin - Products]
+      summary: Reject product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product rejected
+
+  /admin/products/update-product:
+    put:
+      tags: [Admin - Products]
+      summary: Update product
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Product updated
+
+  /admin/products/{product_id}/status:
+    put:
+      tags: [Admin - Products]
+      summary: Update live product status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: product_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - SUPPLIERS
+  # ═══════════════════════════════════════════════
+  /admin/get-all-suppliers:
+    get:
+      tags: [Admin - Suppliers]
+      summary: List all suppliers
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Supplier list
+
+  /admin/suppliers/{supplier_id}/block:
+    patch:
+      tags: [Admin - Suppliers]
+      summary: Block/unblock supplier
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: supplier_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Supplier blocked/unblocked
+
+  /admin/suppliers/{supplier_id}:
+    delete:
+      tags: [Admin - Suppliers]
+      summary: Delete supplier
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: supplier_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Supplier deleted
+
+  /admin/get-all-kyc-verifications:
+    get:
+      tags: [Admin - Suppliers]
+      summary: List supplier KYC verifications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC list
+
+  /admin/supplier-verify:
+    post:
+      tags: [Admin - Suppliers]
+      summary: Verify supplier
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Supplier verified
+
+  /admin/supplier/kyc/reject:
+    post:
+      tags: [Admin - Suppliers]
+      summary: Reject supplier KYC proof
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC rejected
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - DROPSHIPPERS
+  # ═══════════════════════════════════════════════
+  /admin/get-all-resellers:
+    get:
+      tags: [Admin - Dropshippers]
+      summary: List all resellers
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Reseller list
+
+  /admin/dropshippers/kyc-verifications:
+    get:
+      tags: [Admin - Dropshippers]
+      summary: List dropshipper KYC verifications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC list
+
+  /admin/dropshipper/kyc/verify:
+    post:
+      tags: [Admin - Dropshippers]
+      summary: Verify dropshipper KYC
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC verified
+
+  /admin/dropshipper/kyc/reject:
+    post:
+      tags: [Admin - Dropshippers]
+      summary: Reject dropshipper KYC
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC rejected
+
+  /admin/dropshippers/shopify-stores:
+    get:
+      tags: [Admin - Dropshippers]
+      summary: List Shopify stores
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Store list
+
+  /admin/dropshippers/shopify-stores/{store_id}:
+    get:
+      tags: [Admin - Dropshippers]
+      summary: Get Shopify store detail
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store detail
+
+  /admin/dropshippers/shopify-stores/{store_id}/status:
+    patch:
+      tags: [Admin - Dropshippers]
+      summary: Update Shopify store status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated
+
+  /admin/resellers/{reseller_id}/status:
+    patch:
+      tags: [Admin - Dropshippers]
+      summary: Update reseller status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: reseller_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - BULK ORDERS
+  # ═══════════════════════════════════════════════
+  /admin/bulk-orders:
+    get:
+      tags: [Admin - Orders]
+      summary: List all bulk orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bulk order list
+
+  /admin/bulk-orders/stats:
+    get:
+      tags: [Admin - Orders]
+      summary: Bulk order stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/bulk-orders/{order_id}/verify-payment:
+    patch:
+      tags: [Admin - Orders]
+      summary: Verify bulk order payment
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: order_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Payment verified
+
+  /admin/bulk-orders/{order_id}/reject-payment:
+    patch:
+      tags: [Admin - Orders]
+      summary: Reject bulk order payment
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: order_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Payment rejected
+
+  /admin/bulk-orders/{order_id}/status:
+    patch:
+      tags: [Admin - Orders]
+      summary: Update bulk order status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: order_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated
+
+  /admin/bulk-orders/bilti:
+    get:
+      tags: [Admin - Orders]
+      summary: List bilti uploads
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bilti list
+
+  /admin/bulk-orders/bilti/{biltiId}/status:
+    patch:
+      tags: [Admin - Orders]
+      summary: Review bilti
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: biltiId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bilti reviewed
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - CSV BULK ORDER UPLOADS
+  # ═══════════════════════════════════════════════
+  /admin/resellers/upload-bulk-order:
+    post:
+      tags: [Admin - Orders]
+      summary: Upload bulk order CSV
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: CSV uploaded
+
+  /admin/resellers/bulk-order-template:
+    get:
+      tags: [Admin - Orders]
+      summary: Download bulk order CSV template
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: CSV template file
+
+  /admin/resellers/errors:
+    get:
+      tags: [Admin - Orders]
+      summary: List upload error history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Error history
+
+  /admin/resellers/uploads/{id}/preview:
+    get:
+      tags: [Admin - Orders]
+      summary: Preview upload errors
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Error preview
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - PAYOUTS
+  # ═══════════════════════════════════════════════
+  /admin/payouts/suppliers/stats:
+    get:
+      tags: [Admin - Payouts]
+      summary: Supplier payout stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/payouts/suppliers:
+    get:
+      tags: [Admin - Payouts]
+      summary: Supplier payout list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Payout list
+
+  /admin/payouts/partners/stats:
+    get:
+      tags: [Admin - Payouts]
+      summary: Partner payout stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/payouts/partners:
+    get:
+      tags: [Admin - Payouts]
+      summary: Partner payout list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Payout list
+
+  /admin/payouts/settlements:
+    get:
+      tags: [Admin - Payouts]
+      summary: Settlement list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Settlements
+    post:
+      tags: [Admin - Payouts]
+      summary: Create settlement
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Settlement created
+
+  /admin/payouts/settlements/stats:
+    get:
+      tags: [Admin - Payouts]
+      summary: Settlement stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/payouts/settlements/{id}/process:
+    patch:
+      tags: [Admin - Payouts]
+      summary: Process settlement
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Settlement processed
+
+  /admin/payouts/transactions/stats:
+    get:
+      tags: [Admin - Payouts]
+      summary: Transaction stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/payouts/transactions:
+    get:
+      tags: [Admin - Payouts]
+      summary: Transaction list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Transactions
+
+  /admin/payouts/wallet/stats:
+    get:
+      tags: [Admin - Payouts]
+      summary: Wallet stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/payouts/wallet:
+    get:
+      tags: [Admin - Payouts]
+      summary: Wallet list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Wallets
+
+  /admin/payouts/wallet/{entityType}/{entityId}:
+    get:
+      tags: [Admin - Payouts]
+      summary: Get entity wallet balance
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: entityType
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Wallet balance
+
+  /admin/payouts/cod-remit:
+    post:
+      tags: [Admin - Payouts]
+      summary: Mark COD remitted
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: COD marked remitted
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - BANK & PAYMENT CONFIG
+  # ═══════════════════════════════════════════════
+  /admin/bank-details:
+    post:
+      tags: [Admin - Payouts]
+      summary: Create admin bank details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bank details created
+    patch:
+      tags: [Admin - Payouts]
+      summary: Update admin bank details
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bank details updated
+
+  /admin/payment-config:
+    get:
+      tags: [Admin - Payouts]
+      summary: Get payment config
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Payment config
+    put:
+      tags: [Admin - Payouts]
+      summary: Update payment config
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Config updated
+
+  /admin/platform-collection-account:
+    get:
+      tags: [Admin - Payouts]
+      summary: Get platform collection account
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Collection account
+    put:
+      tags: [Admin - Payouts]
+      summary: Update platform collection account
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Account updated
+    delete:
+      tags: [Admin - Payouts]
+      summary: Delete platform collection account
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Account deleted
+
+  /admin/platform-collection-account/qr:
+    post:
+      tags: [Admin - Payouts]
+      summary: Upload platform collection QR
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                qr:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: QR uploaded
+    delete:
+      tags: [Admin - Payouts]
+      summary: Delete platform collection QR
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: QR deleted
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - CATEGORIES
+  # ═══════════════════════════════════════════════
+  /admin/categories:
+    post:
+      tags: [Admin - Categories]
+      summary: Create category
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Category created
+
+  /admin/categories/upload-image:
+    post:
+      tags: [Admin - Categories]
+      summary: Upload category image
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Image uploaded
+
+  /admin/categories/{id}:
+    put:
+      tags: [Admin - Categories]
+      summary: Update category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Category updated
+    delete:
+      tags: [Admin - Categories]
+      summary: Deactivate category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Category deactivated
+
+  /admin/categories/{id}/permanent:
+    delete:
+      tags: [Admin - Categories]
+      summary: Permanently delete category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Category deleted
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - SUPPORT TICKETS
+  # ═══════════════════════════════════════════════
+  /admin/support/tickets:
+    get:
+      tags: [Admin - Support]
+      summary: List all support tickets
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Ticket list
+
+  /admin/support/tickets/{ticket_id}:
+    get:
+      tags: [Admin - Support]
+      summary: Get ticket detail
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: ticket_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ticket detail
+    patch:
+      tags: [Admin - Support]
+      summary: Update ticket (status, reply, assign)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: ticket_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ticket updated
+
+  # ═══════════════════════════════════════════════
+  #  ADMIN - REPORTS
+  # ═══════════════════════════════════════════════
+  /admin/reports/dashboard:
+    get:
+      tags: [Admin - Reports]
+      summary: Dashboard overview report
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Dashboard data
+
+  /admin/reports/sales:
+    get:
+      tags: [Admin - Reports]
+      summary: Sales report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Sales data
+
+  /admin/reports/suppliers:
+    get:
+      tags: [Admin - Reports]
+      summary: Supplier performance report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Supplier performance
+
+  /admin/reports/dropshippers:
+    get:
+      tags: [Admin - Reports]
+      summary: Dropshipper performance report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Dropshipper performance
+
+  /admin/reports/products:
+    get:
+      tags: [Admin - Reports]
+      summary: Product performance report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Product performance
+
+  /admin/reports/payments:
+    get:
+      tags: [Admin - Reports]
+      summary: Payment report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Payment data
+
+  /admin/reports/shipping:
+    get:
+      tags: [Admin - Reports]
+      summary: Shipping report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Shipping data
+
+  /admin/reports/returns:
+    get:
+      tags: [Admin - Reports]
+      summary: Return & NDR report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Return data
+
+  /admin/reports/inventory:
+    get:
+      tags: [Admin - Reports]
+      summary: Inventory report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Inventory data
+
+  /admin/reports/gst:
+    get:
+      tags: [Admin - Reports]
+      summary: GST/tax report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: GST data
+
+  /admin/reports/pnl:
+    get:
+      tags: [Admin - Reports]
+      summary: Platform P&L report
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: P&L data
+
+  /admin/reports/export/orders:
+    get:
+      tags: [Admin - Reports]
+      summary: Export order data
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Order export data
+
+  # ═══════════════════════════════════════════════
+  #  LOGISTICS
+  # ═══════════════════════════════════════════════
+  /logistics/partners:
+    get:
+      tags: [Logistics]
+      summary: List logistics partners
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Partner list
+    post:
+      tags: [Logistics]
+      summary: Create logistics partner
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Partner created
+
+  /logistics/partners/{courier_id}:
+    get:
+      tags: [Logistics]
+      summary: Get partner by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: courier_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Partner details
+    put:
+      tags: [Logistics]
+      summary: Update partner
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: courier_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Partner updated
+
+  /logistics/partners/{courier_id}/status:
+    put:
+      tags: [Logistics]
+      summary: Set partner status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: courier_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Status set
+
+  /logistics/serviceability:
+    get:
+      tags: [Logistics]
+      summary: List serviceability
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Serviceability list
+
+  /logistics/serviceability/check:
+    get:
+      tags: [Logistics]
+      summary: Check serviceability
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: pincode
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Serviceability result
+
+  /logistics/serviceability/upload:
+    post:
+      tags: [Logistics]
+      summary: Upload serviceability data
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Data uploaded
+
+  /logistics/rates/calculate:
+    get:
+      tags: [Logistics]
+      summary: Calculate shipping rate
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Calculated rate
+
+  /logistics/rates:
+    get:
+      tags: [Logistics]
+      summary: List rate cards
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Rate card list
+    post:
+      tags: [Logistics]
+      summary: Create rate card
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Rate card created
+
+  /logistics/rates/{id}:
+    get:
+      tags: [Logistics]
+      summary: Get rate card by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rate card
+    put:
+      tags: [Logistics]
+      summary: Update rate card
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rate card updated
+
+  /logistics/cod:
+    get:
+      tags: [Logistics]
+      summary: Get COD settings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: COD settings
+    put:
+      tags: [Logistics]
+      summary: Update COD settings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Settings updated
+
+  /logistics/awb/track:
+    get:
+      tags: [Logistics]
+      summary: Track AWB
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: awb
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Tracking info
+
+  /logistics/awb:
+    get:
+      tags: [Logistics]
+      summary: List AWBs
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: AWB list
+
+  /logistics/awb/generate:
+    post:
+      tags: [Logistics]
+      summary: Generate AWB
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: AWB generated
+
+  /logistics/awb/assign:
+    post:
+      tags: [Logistics]
+      summary: Assign AWB
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: AWB assigned
+
+  /logistics/couriers/available:
+    get:
+      tags: [Logistics]
+      summary: Get available couriers
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Available couriers
+
+  # ═══════════════════════════════════════════════
+  #  NDR
+  # ═══════════════════════════════════════════════
+  /admin/ndr/stats:
+    get:
+      tags: [NDR]
+      summary: NDR stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/ndr:
+    get:
+      tags: [NDR]
+      summary: List NDR cases
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: NDR list
+    post:
+      tags: [NDR]
+      summary: Create NDR case
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: NDR created
+
+  /admin/ndr/awb/{awb}:
+    get:
+      tags: [NDR]
+      summary: Get NDR by AWB
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: awb
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: NDR details
+
+  /admin/ndr/order/{orderId}:
+    get:
+      tags: [NDR]
+      summary: Get NDR by order ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: NDR details
+
+  /admin/ndr/{ndr_id}:
+    get:
+      tags: [NDR]
+      summary: Get NDR by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: ndr_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: NDR details
+    put:
+      tags: [NDR]
+      summary: Update NDR case
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: ndr_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: NDR updated
+
+  # ═══════════════════════════════════════════════
+  #  RETURNS
+  # ═══════════════════════════════════════════════
+  /admin/returns/stats:
+    get:
+      tags: [Returns]
+      summary: Return order stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Stats
+
+  /admin/returns:
+    get:
+      tags: [Returns]
+      summary: List return orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Return list
+    post:
+      tags: [Returns]
+      summary: Create return request
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Return created
+
+  /admin/returns/{return_id}:
+    get:
+      tags: [Returns]
+      summary: Get return by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Return details
+
+  /admin/returns/{return_id}/approve:
+    put:
+      tags: [Returns]
+      summary: Approve return
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Return approved
+
+  /admin/returns/{return_id}/reject:
+    put:
+      tags: [Returns]
+      summary: Reject return
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Return rejected
+
+  /admin/returns/{return_id}/status:
+    put:
+      tags: [Returns]
+      summary: Update return status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status updated
+
+  /admin/returns/{return_id}/refund:
+    put:
+      tags: [Returns]
+      summary: Initiate refund
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Refund initiated
+
+  /admin/returns/{return_id}/refund-complete:
+    put:
+      tags: [Returns]
+      summary: Complete refund
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Refund completed
+
+  /admin/returns/{return_id}/cancel:
+    put:
+      tags: [Returns]
+      summary: Cancel return
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: return_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Return cancelled

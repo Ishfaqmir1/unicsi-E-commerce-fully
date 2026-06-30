@@ -1,0 +1,13 @@
+{
+  "watch": ["src"],
+  "ext": "js,mjs,cjs,json",
+  "ignore": [
+    "uploads/**",
+    "node_modules/**",
+    ".git/**",
+    "*.log",
+    "test_label*.pdf",
+    "test_label_prepaid.pdf",
+    "test_label_rupee.pdf"
+  ]
+}
